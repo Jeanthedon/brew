@@ -1,6 +1,35 @@
+# typed: strict
 # frozen_string_literal: true
 
 RSpec.describe Cask::Download, :cask do
+  describe "#download_name" do
+    subject(:download_name) { described_class.new(cask).send(:download_name) }
+
+    context "when cask is in core tap" do
+      let(:cask) { instance_double(Cask::Cask, token: "example-cask", full_token: "example-cask") }
+
+      it "returns the token" do
+        expect(download_name).to eq "example-cask"
+      end
+    end
+
+    context "when cask is in a third-party tap" do
+      let(:cask) { instance_double(Cask::Cask, token: "example-cask", full_token: "homebrew/cask/example-cask") }
+
+      it "returns the full token with slashes replaced by dashes" do
+        expect(download_name).to eq "homebrew--cask--example-cask"
+      end
+    end
+
+    context "when cask has complex tap name" do
+      let(:cask) { instance_double(Cask::Cask, token: "my-app", full_token: "user/tap-name/my-app") }
+
+      it "handles multiple slashes correctly" do
+        expect(download_name).to eq "user--tap-name--my-app"
+      end
+    end
+  end
+
   describe "#verify_download_integrity" do
     subject(:verification) { described_class.new(cask).verify_download_integrity(downloaded_path) }
 

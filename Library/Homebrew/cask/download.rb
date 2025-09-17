@@ -136,5 +136,12 @@ module Cask
     def cache
       Cache.path
     end
+
+    sig { override.returns(String) }
+    def download_name
+      # Use cask token with tap prefix instead of URL basename to avoid overly long symlink names
+      # e.g., "homebrew/cask/example" becomes "homebrew--cask--example"
+      cask.full_token.gsub("/", "--")
+    end
   end
 end
